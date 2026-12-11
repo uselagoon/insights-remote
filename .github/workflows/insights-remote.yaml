@@ -85,4 +85,4 @@ jobs:
         LAGOON_KIND_CIDR_BLOCK=$(docker network inspect kind | jq '.[].Containers[].IPv4Address' | tr -d '"')
         KIND_NODE_IP=$(echo "${LAGOON_KIND_CIDR_BLOCK%???}" | awk -F'.' '{print $1,$2,$3,240}' OFS='.')
         export KIND_NODE_IP
-        make github/test-e2e KIND_NETWORK=kind
+        make github/test-e2e KIND_NETWORK=kind KUBECTL_VERSION=${{ steps.kubectl.outputs.version }}
