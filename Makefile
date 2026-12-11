@@ -38,6 +38,8 @@ SKIP_KUBECONTEXT_CHECK = false
 local-dev/kind:
 ifeq ($(KIND_VERSION), $(shell kind version 2>/dev/null | sed -nE 's/kind (v[0-9.]+).*/\1/p'))
 	$(info linking local kind version $(KIND_VERSION))
+	mkdir -p local-dev
+	ln -sf $(shell command -v kind) ./local-dev/kind
 	$(eval KIND = $(realpath $(shell command -v kind)))
 else
 ifneq ($(KIND_VERSION), $(shell ./local-dev/kind version 2>/dev/null | sed -nE 's/kind (v[0-9.]+).*/\1/p'))
@@ -53,6 +55,8 @@ endif
 local-dev/helm:
 ifeq ($(HELM_VERSION), $(shell helm version --short 2>/dev/null | sed -nE 's/(v[0-9.]+).*/\1/p'))
 	$(info linking local helm version $(HELM_VERSION))
+	mkdir -p local-dev
+	ln -sf $(shell command -v helm) ./local-dev/helm
 	$(eval HELM = $(realpath $(shell command -v helm)))
 else
 ifneq ($(HELM_VERSION), $(shell ./local-dev/helm version --short 2>/dev/null | sed -nE 's/(v[0-9.]+).*/\1/p'))
@@ -89,6 +93,8 @@ endif
 local-dev/kubectl:
 ifeq ($(KUBECTL_VERSION), $(shell kubectl version --client 2>/dev/null | grep Client | sed -E 's/Client Version: (v[0-9.]+).*/\1/'))
 	$(info linking local kubectl version $(KUBECTL_VERSION))
+	mkdir -p local-dev
+	ln -sf $(shell command -v kubectl) ./local-dev/kubectl
 	$(eval KUBECTL = $(realpath $(shell command -v kubectl)))
 else
 ifneq ($(KUBECTL_VERSION), $(shell ./local-dev/kubectl version --client 2>/dev/null | grep Client | sed -E 's/Client Version: (v[0-9.]+).*/\1/'))
@@ -370,6 +376,7 @@ test-e2e: generate-broker-certs
 		echo "==================================================="; \
 		echo -n "Do you want to continue? [y/N] " && read ans && if [[ $${ans:-'N'} = 'y' ]]; then echo -n ""; else exit 1; fi; \
 	fi
+	export KUBECTL_PATH=$(if $(KUBECTL),$(KUBECTL),kubectl) && \
 	go test ./test/e2e/ -v -ginkgo.v -e2e
 
 .PHONY: github/test-e2e
